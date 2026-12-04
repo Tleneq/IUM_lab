@@ -28,7 +28,9 @@ RESULTS_PATH = Path(os.getenv("RESULTS_PATH", "wyniki.txt"))
 MODEL_TYPE = os.getenv("MODEL_TYPE", "logistic_regression").lower()
 
 
-def build_pipeline(model_type: str = "logistic_regression", random_state: int = RANDOM_SEED) -> Pipeline:
+def build_pipeline(
+    model_type: str = "logistic_regression", random_state: int = RANDOM_SEED
+) -> Pipeline:
     """Tworzy pipeline łączący skalowanie StandardScaler z wybranym klasyfikatorem."""
     if model_type in ["rf", "random_forest", "randomforestclassifier"]:
         classifier = RandomForestClassifier(random_state=random_state)
@@ -36,10 +38,12 @@ def build_pipeline(model_type: str = "logistic_regression", random_state: int = 
         # Domyślnie LogisticRegression
         classifier = LogisticRegression(random_state=random_state, max_iter=1000)
 
-    pipeline = Pipeline([
-        ("scaler", StandardScaler()),
-        ("classifier", classifier),
-    ])
+    pipeline = Pipeline(
+        [
+            ("scaler", StandardScaler()),
+            ("classifier", classifier),
+        ]
+    )
     return pipeline
 
 
@@ -65,7 +69,9 @@ def main():
     print("=" * 60)
 
     # Wczytanie wspólnego podziału danych z Zadania 1
-    X_train, X_test, y_train, y_test, feature_names, target_names = get_train_test_data(data_dir=DATA_DIR)
+    X_train, X_test, y_train, y_test, feature_names, target_names = get_train_test_data(
+        data_dir=DATA_DIR
+    )
 
     print(f"Dane wczytane z katalogu: {DATA_DIR}")
     print(f" - X_train: {X_train.shape}, y_train: {y_train.shape}")

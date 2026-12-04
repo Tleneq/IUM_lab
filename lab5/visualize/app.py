@@ -28,7 +28,11 @@ def get_results_file() -> Path:
 def get_model_file() -> Path:
     if _raw_model_file.exists():
         return _raw_model_file
-    for candidate in [Path("models/model.joblib"), Path("../models/model.joblib"), Path("../../models/model.joblib")]:
+    for candidate in [
+        Path("models/model.joblib"),
+        Path("../models/model.joblib"),
+        Path("../../models/model.joblib"),
+    ]:
         if candidate.exists():
             return candidate
     return _raw_model_file
@@ -52,9 +56,15 @@ def check_train_communication() -> dict:
         ip = socket.gethostbyname(TRAIN_HOST)
         status_info["host_resolved"] = True
         status_info["resolved_ip"] = ip
-        print(f"[visualize] [DNS] Nazwa hosta '{TRAIN_HOST}' została poprawnie rozwiązana na IP: {ip}", flush=True)
+        print(
+            f"[visualize] [DNS] Nazwa hosta '{TRAIN_HOST}' została poprawnie rozwiązana na IP: {ip}",
+            flush=True,
+        )
     except Exception as e:
-        print(f"[visualize] [DNS] Nazwa '{TRAIN_HOST}' nie została rozwiązana ({e}). Tryb lokalny lub kontener przed startem DNS.", flush=True)
+        print(
+            f"[visualize] [DNS] Nazwa '{TRAIN_HOST}' nie została rozwiązana ({e}). Tryb lokalny lub kontener przed startem DNS.",
+            flush=True,
+        )
 
     # 2. Zapytanie HTTP GET do usługi train (z ponawianiem prób)
     url = f"http://{TRAIN_HOST}:{TRAIN_PORT}/status"
@@ -69,17 +79,29 @@ def check_train_communication() -> dict:
                     raw_data = response.read().decode("utf-8")
                     status_info["http_connected"] = True
                     status_info["http_response"] = raw_data
-                    print(f"[visualize] [HTTP SUKCES] Otrzymano odpowiedź 200 OK z usługi 'train' (próba {attempt}/{max_attempts}):", flush=True)
+                    print(
+                        f"[visualize] [HTTP SUKCES] Otrzymano odpowiedź 200 OK z usługi 'train' (próba {attempt}/{max_attempts}):",
+                        flush=True,
+                    )
                     print(f"            {raw_data.strip()}", flush=True)
-                    print("[visualize] >>> POTWIERDZONO KOMUNIKACJĘ SIECIOWĄ MIĘDZY USŁUGAMI PO NAZWIE! <<<", flush=True)
+                    print(
+                        "[visualize] >>> POTWIERDZONO KOMUNIKACJĘ SIECIOWĄ MIĘDZY USŁUGAMI PO NAZWIE! <<<",
+                        flush=True,
+                    )
                     break
         except Exception as e:
             if attempt < max_attempts and status_info["host_resolved"]:
-                print(f"[visualize] [HTTP] Próba {attempt}/{max_attempts} oczekiwania na gotowość usługi 'train' ({e})...", flush=True)
+                print(
+                    f"[visualize] [HTTP] Próba {attempt}/{max_attempts} oczekiwania na gotowość usługi 'train' ({e})...",
+                    flush=True,
+                )
                 time.sleep(2)
             else:
                 if attempt == max_attempts or not status_info["host_resolved"]:
-                    print(f"[visualize] [HTTP] Informacja: Serwer statusu 'train' niedostępny ({e}). Przejście do weryfikacji wolumenu.", flush=True)
+                    print(
+                        f"[visualize] [HTTP] Informacja: Serwer statusu 'train' niedostępny ({e}). Przejście do weryfikacji wolumenu.",
+                        flush=True,
+                    )
                     break
 
     # 3. Sprawdzenie plików ze współdzielonego wolumenu
@@ -88,14 +110,25 @@ def check_train_communication() -> dict:
     print("-" * 65, flush=True)
     print("[visualize] KROK 2: Weryfikacja plików we współdzielonych wolumenach...", flush=True)
     if results_file.exists():
-        print(f"[visualize] [WOLUMEN] Znaleziono plik wyników: {results_file} ({results_file.stat().st_size} bajtów)", flush=True)
+        print(
+            f"[visualize] [WOLUMEN] Znaleziono plik wyników: {results_file} ({results_file.stat().st_size} bajtów)",
+            flush=True,
+        )
     else:
-        print(f"[visualize] [WOLUMEN] Oczekiwanie na plik wyników: {results_file} (jeszcze nieutworzony)", flush=True)
+        print(
+            f"[visualize] [WOLUMEN] Oczekiwanie na plik wyników: {results_file} (jeszcze nieutworzony)",
+            flush=True,
+        )
 
     if model_file.exists():
-        print(f"[visualize] [WOLUMEN] Znaleziono zapisany model: {model_file} ({model_file.stat().st_size} bajtów)", flush=True)
+        print(
+            f"[visualize] [WOLUMEN] Znaleziono zapisany model: {model_file} ({model_file.stat().st_size} bajtów)",
+            flush=True,
+        )
     else:
-        print(f"[visualize] [WOLUMEN] Plik modelu {model_file} nie jest jeszcze widoczny.", flush=True)
+        print(
+            f"[visualize] [WOLUMEN] Plik modelu {model_file} nie jest jeszcze widoczny.", flush=True
+        )
 
     print("=" * 65, flush=True)
     return status_info
@@ -229,7 +262,7 @@ class VisualizeHandler(http.server.BaseHTTPRequestHandler):
                 <div class="card-value">
                     <span class="badge badge-success">train:5000 &rarr; Osiągalny</span>
                 </div>
-                <div style="font-size: 12px; color: #94a3b8; margin-top: 8px;">Adres IP kontenera train: {self.status_data.get('resolved_ip', '172.x.x.x')}</div>
+                <div style="font-size: 12px; color: #94a3b8; margin-top: 8px;">Adres IP kontenera train: {self.status_data.get("resolved_ip", "172.x.x.x")}</div>
             </div>
 
             <div class="card">
@@ -275,14 +308,23 @@ def main() -> None:
     for p in candidate_ports:
         try:
             httpd = socketserver.TCPServer(("", p), VisualizeHandler)
-            print(f"[visualize] Serwer gotowy pod adresem http://0.0.0.0:{p} (dostępny na hoście jako http://localhost:{p})", flush=True)
+            print(
+                f"[visualize] Serwer gotowy pod adresem http://0.0.0.0:{p} (dostępny na hoście jako http://localhost:{p})",
+                flush=True,
+            )
             httpd.serve_forever()
             break
         except (PermissionError, OSError) as e:
             if p == candidate_ports[-1]:
-                print(f"[visualize] Błąd uruchomienia serwera HTTP na żadnym z portów: {e}", file=sys.stderr)
+                print(
+                    f"[visualize] Błąd uruchomienia serwera HTTP na żadnym z portów: {e}",
+                    file=sys.stderr,
+                )
             else:
-                print(f"[visualize] Port {p} niedostępny ({e}), próba alternatywnego portu...", flush=True)
+                print(
+                    f"[visualize] Port {p} niedostępny ({e}), próba alternatywnego portu...",
+                    flush=True,
+                )
         except KeyboardInterrupt:
             print("\n[visualize] Zatrzymywanie serwera HTTP...", flush=True)
             break

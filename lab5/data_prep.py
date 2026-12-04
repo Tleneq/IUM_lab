@@ -8,6 +8,7 @@ wykrywa ścieżki do danych w kontenerze (/app/data) lub lokalnie (../data).
 import os
 from pathlib import Path
 from typing import Tuple, Union
+
 import pandas as pd
 from dotenv import load_dotenv
 from sklearn.model_selection import train_test_split
@@ -69,7 +70,9 @@ def split_data(
 
     actual_test_size = DEFAULT_TEST_SIZE if test_size is None else float(test_size)
     if not (0.0 < actual_test_size < 1.0):
-        raise ValueError(f"Parametr test_size musi być z przedziału (0, 1), otrzymano: {actual_test_size}")
+        raise ValueError(
+            f"Parametr test_size musi być z przedziału (0, 1), otrzymano: {actual_test_size}"
+        )
 
     actual_seed = DEFAULT_RANDOM_SEED if seed is None else int(seed)
 

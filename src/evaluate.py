@@ -12,6 +12,7 @@ import os
 import sys
 from pathlib import Path
 from typing import Any, Tuple, Union
+
 import joblib
 import numpy as np
 import pandas as pd
@@ -25,7 +26,7 @@ for path_entry in (current_dir, parent_dir):
     if str(path_entry) not in sys.path:
         sys.path.insert(0, str(path_entry))
 
-from data_prep import load_data, split_data
+from data_prep import load_data, split_data  # noqa: E402
 
 # Wczytanie konfiguracji z pliku .env na poziomie modułu
 load_dotenv()

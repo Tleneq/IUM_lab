@@ -15,15 +15,16 @@ Zawiera:
 
 import os
 from pathlib import Path
-from typing import Tuple, List, Dict
+from typing import Dict, List, Tuple
+
 import numpy as np
 import pandas as pd
 import torch
 import torch.nn as nn
 from dotenv import load_dotenv
+from sklearn.metrics import accuracy_score, classification_report, confusion_matrix
 from sklearn.model_selection import KFold
 from sklearn.preprocessing import StandardScaler
-from sklearn.metrics import accuracy_score, classification_report, confusion_matrix
 
 from load_dataset import get_train_test_data
 
@@ -50,7 +51,13 @@ def set_seed(seed: int = RANDOM_SEED) -> None:
 class WineClassifier(nn.Module):
     """Sieć neuronowa w pełni połączona (MLP) z dwiema warstwami ukrytymi i ReLU."""
 
-    def __init__(self, in_features: int = 13, hidden_dim1: int = 32, hidden_dim2: int = 16, num_classes: int = 3):
+    def __init__(
+        self,
+        in_features: int = 13,
+        hidden_dim1: int = 32,
+        hidden_dim2: int = 16,
+        num_classes: int = 3,
+    ):
         super().__init__()
         self.network = nn.Sequential(
             nn.Linear(in_features, hidden_dim1),
@@ -65,7 +72,9 @@ class WineClassifier(nn.Module):
         return self.network(x)
 
 
-def prepare_tensors(X_train, X_test, y_train, y_test) -> Tuple[torch.Tensor, torch.Tensor, torch.Tensor, torch.Tensor, StandardScaler]:
+def prepare_tensors(
+    X_train, X_test, y_train, y_test
+) -> Tuple[torch.Tensor, torch.Tensor, torch.Tensor, torch.Tensor, StandardScaler]:
     """Skaluje cechy za pomocą StandardScaler i konwertuje dane do tensorów PyTorch."""
     scaler = StandardScaler()
     X_train_scaled = scaler.fit_transform(X_train)
@@ -119,14 +128,18 @@ def train_model(
         history.append({"epoch": epoch, "loss": loss.item(), "train_acc": train_acc})
 
         if verbose and (epoch == 1 or epoch % 10 == 0 or epoch == epochs):
-            print(f"Epoka {epoch:3d}/{epochs:3d} | Loss: {loss.item():.4f} | Train Acc: {train_acc:.4f}")
+            print(
+                f"Epoka {epoch:3d}/{epochs:3d} | Loss: {loss.item():.4f} | Train Acc: {train_acc:.4f}"
+            )
 
     if verbose:
         print("--- Zakończono trening ---\n")
     return history
 
 
-def evaluate_model(model: nn.Module, X_test_tensor: torch.Tensor, y_test: np.ndarray, target_names: list):
+def evaluate_model(
+    model: nn.Module, X_test_tensor: torch.Tensor, y_test: np.ndarray, target_names: list
+):
     """Ewaluacja modelu na zbiorze testowym za pomocą predict (argmax z logitów)."""
     model.eval()
     with torch.no_grad():
@@ -177,12 +190,16 @@ def run_pytorch_cross_validation(
         X_va_tensor = torch.tensor(X_fold_val, dtype=torch.float32)
 
         # 3. NOWA INSTANCJA SIECI dla każdego foldu (aby wagi nie były przenoszone)
-        fold_model = WineClassifier(in_features=in_features, hidden_dim1=32, hidden_dim2=16, num_classes=num_classes)
+        fold_model = WineClassifier(
+            in_features=in_features, hidden_dim1=32, hidden_dim2=16, num_classes=num_classes
+        )
         criterion = nn.CrossEntropyLoss()
         optimizer = torch.optim.Adam(fold_model.parameters(), lr=lr)
 
         # 4. Pełny trening na danym foldzie
-        train_model(fold_model, X_tr_tensor, y_tr_tensor, criterion, optimizer, epochs=epochs, verbose=False)
+        train_model(
+            fold_model, X_tr_tensor, y_tr_tensor, criterion, optimizer, epochs=epochs, verbose=False
+        )
 
         # 5. Ewaluacja na foldzie walidacyjnym/testowym
         fold_model.eval()
@@ -192,7 +209,9 @@ def run_pytorch_cross_validation(
             val_acc = float(accuracy_score(y_fold_val, val_preds))
 
         fold_accuracies.append(val_acc)
-        print(f"  Fold {fold_idx}: Accuracy = {val_acc:.4f} ({val_acc * 100:.2f}%) [próbek walidacyjnych: {len(val_idx)}]")
+        print(
+            f"  Fold {fold_idx}: Accuracy = {val_acc:.4f} ({val_acc * 100:.2f}%) [próbek walidacyjnych: {len(val_idx)}]"
+        )
 
     mean_acc = float(np.mean(fold_accuracies))
     std_acc = float(np.std(fold_accuracies))
@@ -213,7 +232,7 @@ def append_or_update_results(section_header: str, section_content: str, file_pat
         rest = parts[1]
         next_sep = "\n============================================================"
         if next_sep in rest:
-            suffix = rest[rest.index(next_sep):]
+            suffix = rest[rest.index(next_sep) :]
             new_text = f"{prefix}\n\n{section_header}\n{section_content.strip()}{suffix}\n"
         else:
             new_text = f"{prefix}\n\n{section_header}\n{section_content.strip()}\n"
@@ -236,24 +255,30 @@ def main():
     set_seed(RANDOM_SEED)
 
     # 2. Wczytanie wspólnego podziału danych z Zadania 1
-    X_train, X_test, y_train, y_test, feature_names, target_names = get_train_test_data(data_dir=DATA_DIR)
+    X_train, X_test, y_train, y_test, feature_names, target_names = get_train_test_data(
+        data_dir=DATA_DIR
+    )
     print(f"Wczytano dane z: {DATA_DIR}")
     print(f" - X_train: {X_train.shape}, y_train: {y_train.shape}")
     print(f" - X_test:  {X_test.shape}, y_test:  {y_test.shape}")
     print(f" - Liczba cech: {len(feature_names)}, Liczba klas: {len(target_names)}")
 
     # 3. Konwersja na tensory PyTorch (Zadanie 3)
-    X_train_t, y_train_t, X_test_t, y_test_t, scaler = prepare_tensors(X_train, X_test, y_train, y_test)
+    X_train_t, y_train_t, X_test_t, y_test_t, scaler = prepare_tensors(
+        X_train, X_test, y_train, y_test
+    )
 
     # 4. Inicjalizacja architektury modelu (nn.Module)
     in_features = X_train_t.shape[1]
     num_classes = len(target_names)
-    model = WineClassifier(in_features=in_features, hidden_dim1=32, hidden_dim2=16, num_classes=num_classes)
+    model = WineClassifier(
+        in_features=in_features, hidden_dim1=32, hidden_dim2=16, num_classes=num_classes
+    )
     criterion = nn.CrossEntropyLoss()
     optimizer = torch.optim.Adam(model.parameters(), lr=LEARNING_RATE)
 
     # 5. Trening modelu głównego (Zadanie 3)
-    history = train_model(model, X_train_t, y_train_t, criterion, optimizer, epochs=EPOCHS, verbose=True)
+    train_model(model, X_train_t, y_train_t, criterion, optimizer, epochs=EPOCHS, verbose=True)
 
     # 6. Ewaluacja na zbiorze testowym
     acc_torch, report_torch, matrix_torch, test_preds = evaluate_model(
@@ -264,7 +289,7 @@ def main():
         "=" * 60,
         "EWALUACJA MODELU PYTORCH (ZADANIE 3)",
         "=" * 60,
-        f"Model: WineClassifier (nn.Module: Linear(13->32) -> ReLU -> Linear(32->16) -> ReLU -> Linear(16->3))",
+        "Model: WineClassifier (nn.Module: Linear(13->32) -> ReLU -> Linear(32->16) -> ReLU -> Linear(16->3))",
         f"Funkcja straty: CrossEntropyLoss | Optymalizator: Adam(lr={LEARNING_RATE})",
         f"Liczba epok: {EPOCHS} | RANDOM_SEED={RANDOM_SEED}",
         f"Rozmiar zbioru testowego: {len(y_test)} próbek",
@@ -292,7 +317,12 @@ def main():
     print("=" * 60)
 
     cv_scores, cv_mean, cv_std = run_pytorch_cross_validation(
-        X_train, y_train, n_splits=CV_FOLDS, random_state=RANDOM_SEED, epochs=EPOCHS, lr=LEARNING_RATE
+        X_train,
+        y_train,
+        n_splits=CV_FOLDS,
+        random_state=RANDOM_SEED,
+        epochs=EPOCHS,
+        lr=LEARNING_RATE,
     )
 
     fold_details = []
@@ -301,8 +331,12 @@ def main():
         fold_details.append(fold_line)
 
     print("-" * 60)
-    print(f">>> ŚREDNIA DOKŁADNOŚĆ (Mean CV Accuracy PyTorch): {cv_mean:.4f} ({cv_mean * 100:.2f}%) <<<")
-    print(f">>> ODCHYLENIE STANDARDOWE (Std Dev PyTorch):    {cv_std:.4f} (±{cv_std * 100:.2f}%) <<<")
+    print(
+        f">>> ŚREDNIA DOKŁADNOŚĆ (Mean CV Accuracy PyTorch): {cv_mean:.4f} ({cv_mean * 100:.2f}%) <<<"
+    )
+    print(
+        f">>> ODCHYLENIE STANDARDOWE (Std Dev PyTorch):    {cv_std:.4f} (±{cv_std * 100:.2f}%) <<<"
+    )
     print("=" * 60)
 
     task5_content = (

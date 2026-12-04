@@ -1,12 +1,12 @@
 """Testy jednostkowe dla modułu train (pytest)."""
 
 from pathlib import Path
+
 import joblib
 import pandas as pd
-import pytest
 from sklearn.pipeline import Pipeline
 
-from train import build_pipeline, train_model, save_model
+from train import build_pipeline, save_model, train_model
 
 
 def test_build_pipeline():
@@ -23,10 +23,12 @@ def test_build_pipeline():
 
 def test_train_model():
     """Sprawdza czy funkcja train_model poprawnie trenuje Pipeline."""
-    X_train = pd.DataFrame({
-        "f1": [1.0, 2.0, 3.0, 4.0, 5.0, 6.0],
-        "f2": [10.0, 20.0, 30.0, 40.0, 50.0, 60.0],
-    })
+    X_train = pd.DataFrame(
+        {
+            "f1": [1.0, 2.0, 3.0, 4.0, 5.0, 6.0],
+            "f2": [10.0, 20.0, 30.0, 40.0, 50.0, 60.0],
+        }
+    )
     y_train = pd.Series([0, 0, 0, 1, 1, 1])
 
     pipeline = train_model(X_train, y_train, model_type="logistic_regression", random_state=42)

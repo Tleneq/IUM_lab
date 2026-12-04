@@ -9,7 +9,8 @@ z dokładnie tych samych danych.
 
 import os
 from pathlib import Path
-from typing import Tuple, List
+from typing import List, Tuple
+
 import pandas as pd
 from dotenv import load_dotenv
 from sklearn.datasets import load_wine
@@ -104,8 +105,10 @@ def main():
     print("=" * 60)
     print("ZADANIE 1: WSPÓLNY ZBIÓR DANYCH")
     print("=" * 60)
-    print(f"Wybrany zbiór danych: Wine Recognition dataset (load_wine)")
-    print(f"Konfiguracja: test_size={TEST_SIZE} (80% train / 20% test), random_state={RANDOM_STATE}")
+    print("Wybrany zbiór danych: Wine Recognition dataset (load_wine)")
+    print(
+        f"Konfiguracja: test_size={TEST_SIZE} (80% train / 20% test), random_state={RANDOM_STATE}"
+    )
     print("-" * 60)
 
     X_train, X_test, y_train, y_test, feature_names, target_names = load_and_split_data()
@@ -119,8 +122,12 @@ def main():
     print("-" * 60)
 
     print(f"Całkowita liczba próbek: {total_samples}")
-    print(f"Zbiór treningowy (X_train): {X_train.shape} | (y_train): {y_train.shape} ({len(X_train)/total_samples:.1%})")
-    print(f"Zbiór testowy    (X_test):  {X_test.shape} | (y_test):  {y_test.shape} ({len(X_test)/total_samples:.1%})")
+    print(
+        f"Zbiór treningowy (X_train): {X_train.shape} | (y_train): {y_train.shape} ({len(X_train) / total_samples:.1%})"
+    )
+    print(
+        f"Zbiór testowy    (X_test):  {X_test.shape} | (y_test):  {y_test.shape} ({len(X_test) / total_samples:.1%})"
+    )
     print("-" * 60)
 
     print("Rozkład klas w zbiorze treningowym (y_train):")

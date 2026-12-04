@@ -1,0 +1,7 @@
+line-length = 100
+target-version = "py311"
+exclude = [".venv", ".git", ".pytest_cache", ".ruff_cache", "notebooks"]
+
+[lint]
+select = ["E", "F", "W", "I"]
+ignore = ["E501"]

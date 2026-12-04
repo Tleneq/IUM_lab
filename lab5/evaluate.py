@@ -9,6 +9,7 @@ import os
 import sys
 from pathlib import Path
 from typing import Any, Tuple, Union
+
 import joblib
 import numpy as np
 import pandas as pd
@@ -21,7 +22,7 @@ for path_entry in (current_dir, parent_dir):
     if str(path_entry) not in sys.path:
         sys.path.insert(0, str(path_entry))
 
-from data_prep import load_data, split_data
+from data_prep import load_data, split_data  # noqa: E402
 
 load_dotenv()
 
@@ -46,7 +47,9 @@ def load_model(model_path: Union[str, Path, None] = None) -> Any:
     target = DEFAULT_MODEL_PATH if model_path is None else model_path
     file_path = _resolve_model_path(str(target))
     if not file_path.exists():
-        raise FileNotFoundError(f"Plik modelu nie został znaleziony: {file_path}. Uruchom najpierw train.py.")
+        raise FileNotFoundError(
+            f"Plik modelu nie został znaleziony: {file_path}. Uruchom najpierw train.py."
+        )
     return joblib.load(file_path)
 
 

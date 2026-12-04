@@ -1,11 +1,12 @@
 """Testy jednostkowe dla modułu evaluate (pytest)."""
 
 from pathlib import Path
+
 import numpy as np
 import pandas as pd
 import pytest
 
-from evaluate import load_model, compute_metrics, save_results, format_results
+from evaluate import compute_metrics, load_model, save_results
 from train import train_model
 
 

@@ -18,6 +18,7 @@ import threading
 import time
 from pathlib import Path
 from typing import Any, Union
+
 import joblib
 import pandas as pd
 from dotenv import load_dotenv
@@ -33,7 +34,7 @@ for path_entry in (current_dir, parent_dir):
     if str(path_entry) not in sys.path:
         sys.path.insert(0, str(path_entry))
 
-from data_prep import load_data, split_data
+from data_prep import load_data, split_data  # noqa: E402
 
 # Wczytanie konfiguracji z pliku .env na poziomie modułu
 load_dotenv()
@@ -84,10 +85,12 @@ def build_pipeline(
             random_state=actual_random_state,
         )
 
-    pipeline = Pipeline([
-        ("scaler", StandardScaler()),
-        ("classifier", classifier),
-    ])
+    pipeline = Pipeline(
+        [
+            ("scaler", StandardScaler()),
+            ("classifier", classifier),
+        ]
+    )
     return pipeline
 
 
@@ -216,12 +219,15 @@ def main() -> None:
     if run_evaluate:
         try:
             from evaluate import main as evaluate_main
+
             print("\n" + "=" * 60)
             print("ETAP: EWALUACJA MODELU W POTOKU (evaluate.py)")
             print("=" * 60)
             evaluate_main()
         except Exception as e:
-            print(f"[Ostrzeżenie] Nie udało się wykonać automatycznej ewaluacji: {e}", file=sys.stderr)
+            print(
+                f"[Ostrzeżenie] Nie udało się wykonać automatycznej ewaluacji: {e}", file=sys.stderr
+            )
 
     # 5. Serwer statusu dla komunikacji między usługami (Zadanie 4 i Zadanie 6)
     keep_alive = int(os.getenv("KEEP_ALIVE_SECONDS", "0"))
@@ -229,9 +235,13 @@ def main() -> None:
 
     if keep_alive > 0 or os.getenv("ENABLE_STATUS_SERVER", "false").lower() in ("true", "1"):
         server = run_status_server(port=status_port)
-        print(f"\n[train] Serwer statusu HTTP nasłuchuje na porcie {status_port} (dostępny jako http://train:{status_port}/status).")
+        print(
+            f"\n[train] Serwer statusu HTTP nasłuchuje na porcie {status_port} (dostępny jako http://train:{status_port}/status)."
+        )
         if keep_alive > 0:
-            print(f"[train] Utrzymanie kontenera przez {keep_alive}s na potrzeby 'docker stats' i zapytań z usługi visualize...")
+            print(
+                f"[train] Utrzymanie kontenera przez {keep_alive}s na potrzeby 'docker stats' i zapytań z usługi visualize..."
+            )
             try:
                 time.sleep(keep_alive)
             except KeyboardInterrupt:

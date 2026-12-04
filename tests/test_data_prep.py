@@ -7,6 +7,7 @@ Wymagane testy:
 """
 
 from pathlib import Path
+
 import pandas as pd
 import pytest
 
@@ -16,11 +17,13 @@ from data_prep import load_data, split_data
 @pytest.fixture
 def sample_csv(tmp_path: Path) -> Path:
     """Fixture tworzący przykładowy plik CSV."""
-    df = pd.DataFrame({
-        "feature_a": [1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 7.0, 8.0, 9.0, 10.0],
-        "feature_b": [10.0, 20.0, 30.0, 40.0, 50.0, 60.0, 70.0, 80.0, 90.0, 100.0],
-        "target": [0, 0, 0, 0, 0, 1, 1, 1, 1, 1],
-    })
+    df = pd.DataFrame(
+        {
+            "feature_a": [1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 7.0, 8.0, 9.0, 10.0],
+            "feature_b": [10.0, 20.0, 30.0, 40.0, 50.0, 60.0, 70.0, 80.0, 90.0, 100.0],
+            "target": [0, 0, 0, 0, 0, 1, 1, 1, 1, 1],
+        }
+    )
     csv_file = tmp_path / "sample.csv"
     df.to_csv(csv_file, index=False)
     return csv_file
@@ -29,11 +32,13 @@ def sample_csv(tmp_path: Path) -> Path:
 @pytest.fixture
 def sample_df() -> pd.DataFrame:
     """Fixture tworzący 100-wierszowy zbiór danych."""
-    return pd.DataFrame({
-        "feature_1": list(range(100)),
-        "feature_2": [x * 2 for x in range(100)],
-        "target": [0] * 50 + [1] * 50,
-    })
+    return pd.DataFrame(
+        {
+            "feature_1": list(range(100)),
+            "feature_2": [x * 2 for x in range(100)],
+            "target": [0] * 50 + [1] * 50,
+        }
+    )
 
 
 # 1. Test proporcji test_size
